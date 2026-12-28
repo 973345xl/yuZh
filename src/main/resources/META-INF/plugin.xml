@@ -4,7 +4,7 @@
 
     <name>yuZh</name>
 
-    <vendor>yuyu</vendor>
+    <vendor url="https://github.com/973345xl/yuZh" email="973345344@qq.com">yuyu</vendor>
 
     <description><![CDATA[
         <p><b>yuZh</b> 把知乎推荐流放进 IDEA 的右侧工具窗口，用于编译等待、构建间隙的碎片化阅读。</p>
@@ -39,6 +39,11 @@
     ]]></description>
 
     <change-notes><![CDATA[
+        <p><b>1.7.1</b></p>
+        <ul>
+            <li>补齐项目主页、反馈渠道与许可证信息</li>
+            <li>文档重写为面向使用者的说明：功能用法、快捷键改绑、常见问题</li>
+        </ul>
         <p><b>1.7.0</b></p>
         <ul>
             <li>插件更名为 yuZh，作者 yuyu，插件包名与插件 ID 一并迁移到 com.yuyu.yuzh</li>

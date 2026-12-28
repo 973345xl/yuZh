@@ -6,11 +6,38 @@
 
     <groupId>com.yuyu</groupId>
     <artifactId>yuZh</artifactId>
-    <version>1.7.0</version>
+    <version>1.7.1</version>
     <packaging>jar</packaging>
 
     <name>yuZh</name>
     <description>在 IntelliJ IDEA 里浏览知乎推荐内容的插件</description>
+    <url>https://github.com/973345xl/yuZh</url>
+
+    <licenses>
+        <license>
+            <name>Apache License 2.0</name>
+            <url>https://www.apache.org/licenses/LICENSE-2.0.txt</url>
+            <distribution>repo</distribution>
+        </license>
+    </licenses>
+
+    <developers>
+        <developer>
+            <id>yuyu</id>
+            <name>yuyu</name>
+            <email>973345344@qq.com</email>
+            <url>https://github.com/973345xl</url>
+            <roles>
+                <role>developer</role>
+            </roles>
+        </developer>
+    </developers>
+
+    <scm>
+        <connection>scm:git:https://github.com/973345xl/yuZh.git</connection>
+        <developerConnection>scm:git:git@github.com:973345xl/yuZh.git</developerConnection>
+        <url>https://github.com/973345xl/yuZh</url>
+    </scm>
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
