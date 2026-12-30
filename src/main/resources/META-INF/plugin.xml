@@ -3,6 +3,11 @@
     <id>com.yuyu.yuzh</id>
 
     <name>yuZh</name>
+    <idea-plugin>
+        <id>com.yuyu.yuzh</id>
+        <name>yuZh</name>
+        <version>1.7.1</version>          <!-- ← 新增这一行 -->
+        <vendor url="https://github.com/973345xl/yuZh" email="973345344@qq.com">yuyu</vendor>
 
     <vendor url="https://github.com/973345xl/yuZh" email="973345344@qq.com">yuyu</vendor>
 
