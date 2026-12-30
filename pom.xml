@@ -6,7 +6,7 @@
 
     <groupId>com.yuyu</groupId>
     <artifactId>yuZh</artifactId>
-    <version>2.0.2</version>
+    <version>2.0.3</version>
     <packaging>jar</packaging>
 
     <name>yuZh</name>
@@ -125,7 +125,7 @@
                             <outputDirectory>${project.build.directory}/deps</outputDirectory>
                         </configuration>
                     </execution>
-                    <!-- 第三方库原样拷一份，作为插件 jar 内 lib/ 的内容 -->
+                    <!-- 第三方库拷一份，供组装阶段展开进 jar -->
                     <execution>
                         <id>copy-plugin-libs</id>
                         <phase>prepare-package</phase>
@@ -173,9 +173,12 @@
                     </execution>
 
                     <!--
-                      组装插件包：插件本体（classes + META-INF/plugin.xml）放在根目录，
-                      第三方 jar 放 lib/ 下并保持原始 jar 结构，不做 flatten。
-                      这样 jsoup 的 multi-release 类（META-INF/versions/9/...）才能被正确解析。
+                      组装插件包：插件本体与第三方库全部摊平到 jar 根目录，不使用 lib/。
+
+                      lib/ 布局下 Plugin Verifier 解析不到 cn.hutool.* 的类（报 "Package 'cn' is not found"），
+                      而全部摊平时 hutool 一套解析正常。摊平唯一的副作用是 jsoup 的 multi-release 类
+                      (META-INF/versions/9/org/jsoup/helper/RequestAuthHandler) 位置失效，
+                      这里把它按常规路径额外放一份解决。同时剔除依赖 JDK 11 起已移除的 javax 包的两个类。
                     -->
                     <execution>
                         <id>assemble-plugin-jar</id>
@@ -188,34 +191,71 @@
                                 <delete dir="${project.build.directory}/assembly"/>
                                 <mkdir dir="${project.build.directory}/assembly"/>
 
+                                <!-- 插件本体（classes + META-INF/plugin.xml 等资源） -->
                                 <copy todir="${project.build.directory}/assembly" flatten="false">
                                     <fileset dir="${project.build.outputDirectory}"/>
                                 </copy>
 
-                                <!-- 第三方库原样放进 lib/ -->
-                                <copy todir="${project.build.directory}/assembly/lib" flatten="true">
-                                    <fileset dir="${project.build.directory}/plugin-lib" includes="*.jar"/>
-                                </copy>
+                                <!-- hutool-core：剔除依赖 javax.xml.bind 的 JAXBUtil -->
+                                <unzip src="${project.build.directory}/plugin-lib/hutool-core-${hutool.version}.jar"
+                                       dest="${project.build.directory}/assembly">
+                                    <patternset>
+                                        <exclude name="META-INF/**"/>
+                                        <exclude name="cn/hutool/core/util/JAXBUtil.class"/>
+                                    </patternset>
+                                </unzip>
+
+                                <!-- hutool-json -->
+                                <unzip src="${project.build.directory}/plugin-lib/hutool-json-${hutool.version}.jar"
+                                       dest="${project.build.directory}/assembly">
+                                    <patternset>
+                                        <exclude name="META-INF/**"/>
+                                    </patternset>
+                                </unzip>
+
+                                <!-- hutool-http：剔除依赖 javax.xml.soap 的 webservice 包（插件未使用） -->
+                                <unzip src="${project.build.directory}/plugin-lib/hutool-http-${hutool.version}.jar"
+                                       dest="${project.build.directory}/assembly">
+                                    <patternset>
+                                        <exclude name="META-INF/**"/>
+                                        <exclude name="cn/hutool/http/webservice/**"/>
+                                    </patternset>
+                                </unzip>
+
+                                <!-- jsoup：展开进根目录，排除 META-INF 与 multi-release 目录 -->
+                                <unzip src="${project.build.directory}/plugin-lib/jsoup-${jsoup.version}.jar"
+                                       dest="${project.build.directory}/assembly">
+                                    <patternset>
+                                        <exclude name="META-INF/**"/>
+                                        <exclude name="module-info.class"/>
+                                    </patternset>
+                                </unzip>
 
                                 <!--
-                                  去掉 hutool-http 的 cn/hutool/http/webservice 包。
-                                  该包含 SoapClient，依赖 javax.xml.soap，而该包在 JDK 11 起已从 JDK 移除，
-                                  Plugin Verifier 会报 "Package 'javax.xml.soap' is not found"。插件未使用该功能，
-                                  删除后不影响任何现有代码。
+                                  jsoup 这个类只存在于 META-INF/versions/9 下，摊平后按常规路径再放一份，
+                                  否则 Verifier 会报 "RequestAuthHandler is unresolved"。
                                 -->
-                                <delete dir="${project.build.directory}/tmp-hutool"/>
-                                <unzip src="${project.build.directory}/assembly/lib/hutool-http-${hutool.version}.jar"
-                                       dest="${project.build.directory}/tmp-hutool"/>
-                                <delete dir="${project.build.directory}/tmp-hutool/cn/hutool/http/webservice"/>
-                                <delete file="${project.build.directory}/assembly/lib/hutool-http-${hutool.version}.jar"/>
-                                <zip destfile="${project.build.directory}/assembly/lib/hutool-http-${hutool.version}.jar"
-                                     basedir="${project.build.directory}/tmp-hutool"/>
+                                <delete dir="${project.build.directory}/tmp-jsoup-mr"/>
+                                <unzip src="${project.build.directory}/plugin-lib/jsoup-${jsoup.version}.jar"
+                                       dest="${project.build.directory}/tmp-jsoup-mr">
+                                    <patternset>
+                                        <include name="META-INF/versions/9/org/jsoup/helper/RequestAuthHandler.class"/>
+                                    </patternset>
+                                </unzip>
+                                <mkdir dir="${project.build.directory}/assembly/org/jsoup/helper"/>
+                                <copy file="${project.build.directory}/tmp-jsoup-mr/META-INF/versions/9/org/jsoup/helper/RequestAuthHandler.class"
+                                      tofile="${project.build.directory}/assembly/org/jsoup/helper/RequestAuthHandler.class"/>
 
-                                <!-- 最终可上传的插件包 -->
-                                <zip destfile="${project.build.directory}/yuZh-${project.version}.jar"
-                                     basedir="${project.build.directory}/assembly"/>
+                                <!-- 最终可上传的插件包（jar 任务会写入 MANIFEST.MF） -->
+                                <jar destfile="${project.build.directory}/yuZh-${project.version}.jar"
+                                     basedir="${project.build.directory}/assembly">
+                                    <manifest>
+                                        <attribute name="Manifest-Version" value="1.0"/>
+                                        <attribute name="Created-By" value="yuyu"/>
+                                    </manifest>
+                                </jar>
 
-                                <delete dir="${project.build.directory}/tmp-hutool"/>
+                                <delete dir="${project.build.directory}/tmp-jsoup-mr"/>
                                 <delete dir="${project.build.directory}/assembly"/>
                             </target>
                         </configuration>

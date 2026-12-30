@@ -4,7 +4,7 @@
 
     <name>yuZh</name>
 
-    <version>2.0.2</version>          <!-- ← 版本号 -->
+    <version>2.0.3</version>          <!-- ← 版本号 -->
 
 
     <vendor url="https://github.com/973345xl/yuZh" email="973345344@qq.com">yuyu</vendor>
@@ -21,7 +21,7 @@
 
 
     <change-notes><![CDATA[
-        <p><b>2.0.2</b></p>
+        <p><b>2.0.3</b></p>
         <ul>
             <li>默认按 Alt+W 打开或收起工具窗口，支持从编辑器触发</li>
             <li>补齐项目主页、反馈渠道与许可证信息</li>
