@@ -10,7 +10,8 @@
     <packaging>jar</packaging>
 
     <name>yuZh</name>
-    <description>在 IntelliJ IDEA 里浏览知乎推荐内容的插件</description>
+    <description>yuZh brings Zhihu reading into IntelliJ IDEA: browse recommended articles and comments in a side tool window, with customizable A/D/S/W shortcuts and a tidy reading layout. 在 IDEA 内浏览知乎推荐内容与评论，支持快捷键自定义与清爽排版。</description>
+
     <url>https://github.com/973345xl/yuZh</url>
 
     <licenses>
