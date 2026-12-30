@@ -6,7 +6,7 @@
 
     <groupId>com.yuyu</groupId>
     <artifactId>yuZh</artifactId>
-    <version>2.0.1</version>
+    <version>2.0.2</version>
     <packaging>jar</packaging>
 
     <name>yuZh</name>
@@ -92,10 +92,11 @@
     </dependencies>
 
     <build>
-        <finalName>yuZh-${project.version}</finalName>
+        <!-- 默认 jar 命名为 xxx-core，真正的上传包由 antrun 组装成 yuZh-<version>.jar -->
+        <finalName>yuZh-${project.version}-core</finalName>
 
         <plugins>
-            <!-- 1. 解开 IDEA SDK 与运行期依赖，供 javac 使用 -->
+            <!-- 1. 解开 IDEA SDK 供 javac 使用；运行期依赖各拷一份 -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-dependency-plugin</artifactId>
@@ -124,10 +125,23 @@
                             <outputDirectory>${project.build.directory}/deps</outputDirectory>
                         </configuration>
                     </execution>
+                    <!-- 第三方库原样拷一份，作为插件 jar 内 lib/ 的内容 -->
+                    <execution>
+                        <id>copy-plugin-libs</id>
+                        <phase>prepare-package</phase>
+                        <goals>
+                            <goal>copy-dependencies</goal>
+                        </goals>
+                        <configuration>
+                            <includeScope>compile</includeScope>
+                            <includeArtifactIds>hutool-http,hutool-json,hutool-core,jsoup</includeArtifactIds>
+                            <outputDirectory>${project.build.directory}/plugin-lib</outputDirectory>
+                        </configuration>
+                    </execution>
                 </executions>
             </plugin>
 
-            <!-- 2. 用 IDEA SDK 的 lib/*.jar 作为 classpath 编译 -->
+            <!-- 2. 用 IDEA SDK 的 lib/*.jar 作为 classpath 编译；3. 组装最终插件包 -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-antrun-plugin</artifactId>
@@ -157,10 +171,59 @@
                             </target>
                         </configuration>
                     </execution>
+
+                    <!--
+                      组装插件包：插件本体（classes + META-INF/plugin.xml）放在根目录，
+                      第三方 jar 放 lib/ 下并保持原始 jar 结构，不做 flatten。
+                      这样 jsoup 的 multi-release 类（META-INF/versions/9/...）才能被正确解析。
+                    -->
+                    <execution>
+                        <id>assemble-plugin-jar</id>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>run</goal>
+                        </goals>
+                        <configuration>
+                            <target>
+                                <delete dir="${project.build.directory}/assembly"/>
+                                <mkdir dir="${project.build.directory}/assembly"/>
+
+                                <copy todir="${project.build.directory}/assembly" flatten="false">
+                                    <fileset dir="${project.build.outputDirectory}"/>
+                                </copy>
+
+                                <!-- 第三方库原样放进 lib/ -->
+                                <copy todir="${project.build.directory}/assembly/lib" flatten="true">
+                                    <fileset dir="${project.build.directory}/plugin-lib" includes="*.jar"/>
+                                </copy>
+
+                                <!--
+                                  去掉 hutool-http 的 cn/hutool/http/webservice 包。
+                                  该包含 SoapClient，依赖 javax.xml.soap，而该包在 JDK 11 起已从 JDK 移除，
+                                  Plugin Verifier 会报 "Package 'javax.xml.soap' is not found"。插件未使用该功能，
+                                  删除后不影响任何现有代码。
+                                -->
+                                <delete dir="${project.build.directory}/tmp-hutool"/>
+                                <unzip src="${project.build.directory}/assembly/lib/hutool-http-${hutool.version}.jar"
+                                       dest="${project.build.directory}/tmp-hutool"/>
+                                <delete dir="${project.build.directory}/tmp-hutool/cn/hutool/http/webservice"/>
+                                <delete file="${project.build.directory}/assembly/lib/hutool-http-${hutool.version}.jar"/>
+                                <zip destfile="${project.build.directory}/assembly/lib/hutool-http-${hutool.version}.jar"
+                                     basedir="${project.build.directory}/tmp-hutool"/>
+
+                                <!-- 最终可上传的插件包 -->
+                                <zip destfile="${project.build.directory}/yuZh-${project.version}.jar"
+                                     basedir="${project.build.directory}/assembly"/>
+
+                                <delete dir="${project.build.directory}/tmp-hutool"/>
+                                <delete dir="${project.build.directory}/assembly"/>
+                            </target>
+                        </configuration>
+                    </execution>
                 </executions>
             </plugin>
 
-            <!-- 3. 默认的 javac 会因为没有 IDE SDK classpath 而失败，这里跳过它 -->
+            <!-- 默认的 javac 会因为没有 IDE SDK classpath 而失败，这里跳过它 -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
@@ -168,44 +231,6 @@
                 <configuration>
                     <skipMain>true</skipMain>
                 </configuration>
-            </plugin>
-
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-jar-plugin</artifactId>
-                <version>3.4.1</version>
-            </plugin>
-
-            <!-- 4. IDEA 不会替插件解决第三方依赖，必须把 hutool / jsoup 一起打进 jar -->
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-shade-plugin</artifactId>
-                <version>3.5.3</version>
-                <executions>
-                    <execution>
-                        <phase>package</phase>
-                        <goals>
-                            <goal>shade</goal>
-                        </goals>
-                        <configuration>
-                            <createDependencyReducedPom>false</createDependencyReducedPom>
-                            <filters>
-                                <filter>
-                                    <artifact>*:*</artifact>
-                                    <excludes>
-                                        <exclude>META-INF/*.SF</exclude>
-                                        <exclude>META-INF/*.DSA</exclude>
-                                        <exclude>META-INF/*.RSA</exclude>
-                                        <exclude>module-info.class</exclude>
-                                    </excludes>
-                                </filter>
-                            </filters>
-                            <transformers>
-                                <transformer implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer"/>
-                            </transformers>
-                        </configuration>
-                    </execution>
-                </executions>
             </plugin>
         </plugins>
     </build>
