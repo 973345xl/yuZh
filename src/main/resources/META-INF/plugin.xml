@@ -7,40 +7,21 @@
     <vendor url="https://github.com/973345xl/yuZh" email="973345344@qq.com">yuyu</vendor>
 
     <description><![CDATA[
-        <p><b>yuZh</b> 把知乎推荐流放进 IDEA 的右侧工具窗口，用于编译等待、构建间隙的碎片化阅读。</p>
-
-        <h3>使用方式</h3>
-        <ol>
-            <li>打开右侧 <b>yuZh</b> 工具窗口，按 <b>D</b> 拉取内容</li>
-            <li>按 <b>A</b> / <b>D</b> 在内容之间前后切换，按 <b>S</b> 查看评论区、再按一次返回正文</li>
-            <li>按 <b>W</b> 立即收起窗口</li>
-        </ol>
-
-        <h3>快捷键</h3>
-        <p>默认键位为 A / D / S / W，可在 <b>Settings → Keymap</b> 中搜索 <code>yuZh</code> 自行修改或解绑。
-        快捷键仅在工具窗口获得焦点时生效，不会影响代码编辑。</p>
-
-        <h3>阅读体验</h3>
+        <p>在 IntelliJ IDEA 的右侧工具窗口里浏览知乎推荐和评论。编译或跑测试时读几条，随时可以收起。</p>
         <ul>
-            <li>正文按标题、段落、列表分层排版，字号与行距可在设置中调整</li>
-            <li>正文头部显示原作者、赞同数与评论数，评论按作者 / 时间 / 赞数排列</li>
-            <li>评论区支持按时间或热度排序，二级回复按层级缩进</li>
-            <li>关闭窗口或重启 IDE 后，自动回到上次读到的那篇与所在位置</li>
-            <li>接近列表末尾时静默预取下一页，翻页基本无等待</li>
-            <li>右键正文可复制纯文本、复制为 Markdown，或导出 .md 文件</li>
+            <li>在项目窗口中按 <b>Alt+W</b> 打开或收起 yuZh，编辑器有焦点时也能使用。</li>
+            <li>在 yuZh 窗口内按 <b>A</b> / <b>D</b> 翻阅内容，按 <b>S</b> 在正文和评论间切换。</li>
+            <li>阅读排版跟随 IDE 主题，支持调整字号和行距、恢复阅读位置以及导出 Markdown。</li>
         </ul>
-
-        <h3>登录态</h3>
-        <p>知乎推荐流与评论区均需要登录态。请在 <b>Settings → Tools → yuZh</b> 中填入知乎 Cookie，
-        否则只能获取有限的公开内容。</p>
-
-        <p><i>Browse the Zhihu feed and comments inside an IDE tool window.
-        Default shortcuts: A previous, D next, S comments, W hide.</i></p>
+        <p>首次使用时，请在 <b>Settings → Tools → yuZh</b> 中填写知乎 Cookie。
+        如需改键，在 <b>Settings → Keymap</b> 中搜索 <code>yuZh</code>。</p>
+        <p>Read Zhihu recommendations and comments in IntelliJ IDEA. Press <b>Alt+W</b> to toggle the tool window from anywhere in the project window.</p>
     ]]></description>
 
     <change-notes><![CDATA[
         <p><b>1.7.1</b></p>
         <ul>
+            <li>默认按 Alt+W 打开或收起工具窗口，支持从编辑器触发</li>
             <li>补齐项目主页、反馈渠道与许可证信息</li>
             <li>文档重写为面向使用者的说明：功能用法、快捷键改绑、常见问题</li>
         </ul>
@@ -135,10 +116,10 @@
         </action>
 
         <action id="yuZh.HideToolWindow"
-                class="com.yuyu.yuzh.actions.HideToolWindowAction"
-                text="yuZh: 隐藏工具窗口"
-                description="立即收起 yuZh 工具窗口">
-            <keyboard-shortcut keymap="$default" first-keystroke="W"/>
+                class="com.yuyu.yuzh.actions.ToggleToolWindowAction"
+                text="yuZh: 打开或收起工具窗口"
+                description="在当前项目中打开或收起 yuZh 工具窗口">
+            <keyboard-shortcut keymap="$default" first-keystroke="alt W"/>
         </action>
     </actions>
 </idea-plugin>

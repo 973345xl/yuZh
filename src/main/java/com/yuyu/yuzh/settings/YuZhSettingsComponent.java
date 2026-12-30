@@ -44,8 +44,9 @@ public final class YuZhSettingsComponent {
                 + "复制 <i>z_c0</i> 等字段，或直接复制整段 Cookie 请求头。留空则只能拿到公开内容。</html>");
         hint.setBorder(JBUI.Borders.emptyTop(6));
 
-        JBLabel shortcutHint = new JBLabel("<html>快捷键默认 <b>A</b> 上一条、<b>D</b> 下一条、<b>S</b> 评论、<b>W</b> 隐藏，"
-                + "可在 <b>Settings → Keymap</b> 中搜索 <i>yuZh</i> 修改或解绑。</html>");
+        JBLabel shortcutHint = new JBLabel("<html>在项目窗口中按 <b>Alt+W</b> 打开或收起 yuZh。"
+                + "阅读时用 <b>A</b> / <b>D</b> 切换内容，按 <b>S</b> 切换评论。"
+                + "可在 <b>Settings → Keymap</b> 中搜索 <i>yuZh</i> 修改键位。</html>");
 
         panel = FormBuilder.createFormBuilder()
                 .addLabeledComponent(new JBLabel("正文字号："), fontSizeSpinner)

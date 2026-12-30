@@ -8,11 +8,11 @@ import com.yuyu.yuzh.ui.YuZhPanel;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * 所有 yuZh 快捷键动作的基类。
+ * 工具窗口内阅读动作的基类。
  *
  * <p>动作是否可用取决于「焦点是否落在 yuZh 面板内」：面板外（例如编辑器里）
  * 动作被置灰，IDEA 就不会吞掉这次按键，字母照常输入。也就是说
- * D / A / S / W 这类单字母快捷键不会干扰写代码。</p>
+ * A / D / S 这类单字母快捷键不会干扰写代码。</p>
  *
  * <p>快捷键本身通过 plugin.xml 的 {@code <keyboard-shortcut>} 声明为默认值，
  * 用户可以在 <b>Settings → Keymap</b> 里搜索 "yuZh" 自行改绑或解绑。</p>

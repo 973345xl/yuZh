@@ -46,7 +46,9 @@ import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 import javax.swing.text.StyledDocument;
 import java.awt.BorderLayout;
+import java.awt.Component;
 import java.awt.Font;
+import java.awt.KeyboardFocusManager;
 import java.awt.datatransfer.StringSelection;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
@@ -73,7 +75,7 @@ public final class YuZhPanel implements Disposable {
     private static final String NOTIFICATION_GROUP = "yuZh.notifications";
 
     /**
-     * 挂在根面板上的客户端属性名，Action 靠它从焦点组件反查到本面板。
+     * 挂在根面板上的客户端属性名，供动作定位面板实例。
      */
     public static final String CLIENT_PROPERTY_KEY = "yuZh.panel";
 
@@ -145,7 +147,7 @@ public final class YuZhPanel implements Disposable {
         orderButton.addActionListener(e -> toggleCommentOrder());
         moreCommentsButton.addActionListener(e -> loadComments(true));
         openButton.addActionListener(e -> openCurrentInBrowser());
-        closeButton.addActionListener(e -> toolWindow.hide());
+        closeButton.addActionListener(e -> hideWindow());
 
         installContextMenu();
 
@@ -168,7 +170,7 @@ public final class YuZhPanel implements Disposable {
         restoreBookmark();
 
         if (restoredArticle == null) {
-            statusLabel.setText("按 D 拉取内容 · A 上一条 · S 评论 · W 隐藏");
+            statusLabel.setText("按 D 拉取内容 · Alt+W 收起");
         }
     }
 
@@ -280,7 +282,11 @@ public final class YuZhPanel implements Disposable {
 
     @Nullable
     public static YuZhPanel findFocusedPanel() {
-        java.awt.Component component = java.awt.KeyboardFocusManager.getCurrentKeyboardFocusManager().getFocusOwner();
+        return findPanel(KeyboardFocusManager.getCurrentKeyboardFocusManager().getFocusOwner());
+    }
+
+    @Nullable
+    public static YuZhPanel findPanel(@Nullable Component component) {
         while (component != null) {
             if (component instanceof JComponent) {
                 Object owner = ((JComponent) component).getClientProperty(CLIENT_PROPERTY_KEY);
@@ -294,7 +300,7 @@ public final class YuZhPanel implements Disposable {
     }
 
     /**
-     * 老板键：立即收起工具窗口，不弹确认、不留痕迹。
+     * 保存当前阅读位置并收起工具窗口。
      */
     public void hideWindow() {
         saveBookmark();
