@@ -4,25 +4,24 @@
 
     <name>yuZh</name>
 
-    <version>2.0.0</version>          <!-- ← 版本号 -->
+    <version>2.0.1</version>          <!-- ← 版本号 -->
 
 
     <vendor url="https://github.com/973345xl/yuZh" email="973345344@qq.com">yuyu</vendor>
 
-    <description><![CDATA[
-        <p>在 IntelliJ IDEA 的右侧工具窗口里浏览知乎推荐和评论。编译或跑测试时读几条，随时可以收起。</p>
-        <ul>
-            <li>在项目窗口中按 <b>Alt+W</b> 打开或收起 yuZh，编辑器有焦点时也能使用。</li>
-            <li>在 yuZh 窗口内按 <b>A</b> / <b>D</b> 翻阅内容，按 <b>S</b> 在正文和评论间切换。</li>
-            <li>阅读排版跟随 IDE 主题，支持调整字号和行距、恢复阅读位置以及导出 Markdown。</li>
-        </ul>
-        <p>首次使用时，请在 <b>Settings → Tools → yuZh</b> 中填写知乎 Cookie。
-        如需改键，在 <b>Settings → Keymap</b> 中搜索 <code>yuZh</code>。</p>
-        <p>Read Zhihu recommendations and comments in IntelliJ IDEA. Press <b>Alt+W</b> to toggle the tool window from anywhere in the project window.</p>
+        <description><![CDATA[Read Zhihu recommendations and comments in the IntelliJ IDEA side tool window.
+    <p>在 IntelliJ IDEA 的右侧工具窗口里浏览知乎推荐和评论。编译或跑测试时读几条，随时可以收起。</p>
+    <ul>
+        <li>在项目窗口中按 <b>Alt+W</b> 打开或收起 yuZh，编辑器有焦点时也能使用。</li>
+        <li>在 yuZh 窗口内按 <b>A</b> / <b>D</b> 翻阅内容，按 <b>S</b> 在正文和评论间切换。</li>
+        <li>阅读排版跟随 IDE 主题，支持调整字号和行距、恢复阅读位置以及导出 Markdown。</li>
+    </ul>
+    <p>首次使用时，请在 <b>Settings → Tools → yuZh</b> 中填写知乎 Cookie。如需改键，在 <b>Settings → Keymap</b> 中搜索 <code>yuZh</code>。</p>
     ]]></description>
 
+
     <change-notes><![CDATA[
-        <p><b>2.0.0</b></p>
+        <p><b>2.0.1</b></p>
         <ul>
             <li>默认按 Alt+W 打开或收起工具窗口，支持从编辑器触发</li>
             <li>补齐项目主页、反馈渠道与许可证信息</li>

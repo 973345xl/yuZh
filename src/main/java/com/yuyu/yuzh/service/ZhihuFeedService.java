@@ -9,6 +9,7 @@ import com.yuyu.yuzh.model.Article;
 import com.yuyu.yuzh.model.Comment;
 import com.yuyu.yuzh.model.CommentPage;
 import com.yuyu.yuzh.settings.YuZhSettings;
+import com.intellij.openapi.diagnostic.Logger;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
@@ -62,6 +63,9 @@ public final class ZhihuFeedService {
     private static final long RETRY_BASE_DELAY_MILLIS = 700;
 
     private static final Object THROTTLE_LOCK = new Object();
+
+    /** 排查用日志，出问题时在 Help → Show Log in Explorer 里搜 yuZh */
+    private static final Logger LOG = Logger.getInstance("com.yuyu.yuzh");
 
     /** 下一次允许发起请求的时间戳，用节流而不是排队，预取与翻页互不阻塞 */
     private static long nextAllowedRequestAt;
@@ -238,19 +242,42 @@ public final class ZhihuFeedService {
         try {
             String body = requestJson(COMMENTS_V5_URL + "/" + article.getKind() + "/"
                     + article.getTargetId() + "/root_comment", referer, hint, v5Params);
-            return parseComments(body, offset);
+            CommentPage page = parseComments(body, offset);
+            // v5 对部分内容会返回 200 + 空 data，而 counts.total_counts 仍是真实值
+            // （实测同一篇回答：v5 返回 0 条，v4 正常返回 20 条）。这种"假成功"不抛异常，
+            // 只靠 catch 永远不会降级，必须在这里主动判断。
+            if (page.getComments().isEmpty() && page.getTotal() != 0) {
+                LOG.warn("yuZh: comment_v5 返回 0 条但服务端 total=" + page.getTotal()
+                        + "，降级 v4，target=" + article.getKind() + "/" + article.getTargetId());
+                return fetchLegacyComments(article, offset, byHot, referer, hint);
+            }
+            return page;
         } catch (AuthException e) {
             throw e;
         } catch (FeedException v5Failure) {
             // 老接口兜底：v5 变更或对某些内容类型不支持时还能降级
-            Map<String, Object> legacyParams = new LinkedHashMap<>();
-            legacyParams.put("limit", String.valueOf(COMMENTS_PAGE_SIZE));
-            legacyParams.put("offset", String.valueOf(Math.max(0, offset)));
-            legacyParams.put("order", byHot ? "hot" : "normal");
-            String body = requestJson(COMMENTS_LEGACY_URL + "/" + article.getKind() + "/"
-                    + article.getTargetId() + "/comments", referer, hint, legacyParams);
-            return parseComments(body, offset);
+            LOG.warn("yuZh: comment_v5 失败，降级 v4，原因=" + v5Failure.getMessage());
+            return fetchLegacyComments(article, offset, byHot, referer, hint);
         }
+    }
+
+    /**
+     * 老版 v4 评论接口。v5 返回空或抛错时都会走到这里，字段略少但覆盖更稳。
+     */
+    private static CommentPage fetchLegacyComments(Article article, int offset, boolean byHot,
+                                                   String referer, String hint) throws FeedException {
+        Map<String, Object> legacyParams = new LinkedHashMap<>();
+        legacyParams.put("limit", String.valueOf(COMMENTS_PAGE_SIZE));
+        legacyParams.put("offset", String.valueOf(Math.max(0, offset)));
+        legacyParams.put("order", byHot ? "hot" : "normal");
+        String url = COMMENTS_LEGACY_URL + "/" + article.getKind() + "/"
+                + article.getTargetId() + "/comments";
+        String body = requestJson(url, referer, hint, legacyParams);
+        CommentPage page = parseComments(body, offset);
+        if (page.getComments().isEmpty()) {
+            LOG.info("yuZh: v4 仍返回 0 条评论，total=" + page.getTotal() + "，url=" + url);
+        }
+        return page;
     }
 
     /**

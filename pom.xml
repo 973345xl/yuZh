@@ -6,11 +6,11 @@
 
     <groupId>com.yuyu</groupId>
     <artifactId>yuZh</artifactId>
-    <version>1.7.1</version>
+    <version>2.0.1</version>
     <packaging>jar</packaging>
 
     <name>yuZh</name>
-    <description>yuZh brings Zhihu reading into IntelliJ IDEA: browse recommended articles and comments in a side tool window, with customizable A/D/S/W shortcuts and a tidy reading layout. 在 IDEA 内浏览知乎推荐内容与评论，支持快捷键自定义与清爽排版。</description>
+    <description>yuZh brings Zhihu reading into IntelliJ IDEA: browse recommended articles and comments in a side tool window, with customizable A/D/S/W shortcuts and a tidy reading layout. 在 IDEA 内浏览知乎推荐文章内容与评论区，支持快捷键自定义与清爽排版。</description>
 
     <url>https://github.com/973345xl/yuZh</url>
 
