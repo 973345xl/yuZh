@@ -4,7 +4,7 @@
 
 ## 安装与开始阅读
 
-1. 在 IDEA 中打开 **Settings → Plugins → ⚙ → Install Plugin from Disk…**，选择 `yuZh-1.7.1.jar`，按提示重启。
+1. 在 IDEA 中打开 **Settings → Plugins → ⚙ → Install Plugin from Disk…**，选择 `yuZh-2.0.0.jar`，按提示重启。
 2. 在浏览器登录知乎，打开开发者工具的 **Application → Cookies → https://www.zhihu.com**，复制 `z_c0` 的值，写成 `z_c0=你的值`。也可以在 **Network** 中选中一条发往知乎的请求，复制完整的 `Cookie` 请求头的值。
 3. 在 IDEA 的 **Settings → Tools → yuZh** 中粘贴 Cookie，点 **Apply**。
 4. 按 **Alt + W** 打开 yuZh，再按 **D** 拉取推荐内容。

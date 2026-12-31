@@ -29,8 +29,7 @@
         </ul>
         <p><b>1.7.0</b></p>
         <ul>
-            <li>插件更名为 yuZh，作者 yuyu，插件包名与插件 ID 一并迁移到 com.yuyu.yuzh</li>
-            <li>注意：ID 变更后是一个新插件，升级前请先在插件列表中卸载旧版本；Cookie 需要重新填写一次</li>
+            <li>插件命名为 yuZh，作者 yuyu，插件包名与插件 ID 一并迁移到 com.yuyu.yuzh</li>
         </ul>
         <p><b>1.6.0</b></p>
         <ul>
